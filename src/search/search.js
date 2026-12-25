@@ -41,6 +41,20 @@ function searchByNumber(index, value) {
   return found.map((e) => ({ company: e.company, matchedOn: 'number', score: 100 }))
 }
 
+function matchNames(index, query, extra = 0) {
+  const results = []
+  for (const entry of index) {
+    const current = scoreName(query, entry.name, extra)
+    // Small penalty, so a current name beats an equally good old name.
+    const old = entry.oldName ? scoreName(query, entry.oldName, extra) - 6 : 0
+    const score = Math.max(current, old)
+    if (score > 0) {
+      results.push({ company: entry.company, matchedOn: current >= old ? 'name' : 'old_name', score })
+    }
+  }
+  return results
+}
+
 // Returns [{ company, matchedOn: 'name' | 'old_name' | 'number', score }], best first.
 export function search(index, text) {
   if (queryState(text) !== 'ready') return []
@@ -59,16 +73,9 @@ export function search(index, text) {
       .sort((a, b) => byName(a.company, b.company))
   }
 
-  const results = []
-  for (const entry of index) {
-    const current = scoreName(query, entry.name)
-    // Small penalty, so a current name beats an equally good old name.
-    const old = entry.oldName ? scoreName(query, entry.oldName) - 6 : 0
-    const score = Math.max(current, old)
-    if (score > 0) {
-      results.push({ company: entry.company, matchedOn: current >= old ? 'name' : 'old_name', score })
-    }
-  }
+  let results = matchNames(index, query)
+  // Nothing found: try once more, allowing one extra typo per word.
+  if (!results.length) results = matchNames(index, query, 1)
 
   // Show only close matches when we have a strong one.
   const best = Math.max(0, ...results.map((r) => r.score))

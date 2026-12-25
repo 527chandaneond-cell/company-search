@@ -1,27 +1,37 @@
 # Company Search
 
-Search 600 made-up companies by current name, old name or company number.
+Finds the right company in a list of 600 made-up companies, even when the name is
+misspelt, half typed, shortened, or an old name. Search by CIN works too.
+
+Built with React, Tailwind CSS and Vite. There is no backend: the CSV is loaded and
+searched in the browser.
 
 ## Run
+Needs Node 22.12 or newer.
+
     npm install
-    npm run dev     # http://localhost:5173
+    npm run dev      # http://localhost:5173
     npm test
+    npm run build    # output in dist/
+
+## Features
+- Search by current name, former name or CIN (full or partial), with typo tolerance
+- State and status filters, sorting, and a notice when filters hide matches
+- Compare two companies, showing only the fields that differ
+- Copy one company's details as text; download the full list as CSV
+- "No result" screen with the nearest search to try
+- Search rating, saved only in the visitor's browser (nothing is sent anywhere)
 
 ## How search works
-1. `normalize.js` cleans the text.
-2. `aliases.js` expands short forms (pvt, ltd, chem).
-3. `fuzzy.js` allows typos: none up to 3 letters, 1 up to 7, then 2.
-4. `rank.js` scores names. Private/Limited affect order only; "India" is a hint.
-5. `search.js` handles numbers, old names and sorting.
+| File | Job |
+|---|---|
+| `src/search/normalize.js` | Cleans the text |
+| `src/search/aliases.js` | Expands short forms (pvt, ltd, chem) |
+| `src/search/fuzzy.js` | Typos: none up to 3 letters, 1 up to 7, then 2 |
+| `src/search/rank.js` | Scores names. Private/Limited affect order; "India" is a hint |
+| `src/search/search.js` | CIN search, old names, sorting |
+| `src/search/suggest.js` | Nearest search when nothing matches |
 
-## UI requirements (stage 3)
-- Full current and old name, never cut off
-- Company number with a copy button
-- State and status badges; status colour plus text label
-- Incorporation date; paid-up capital in lakh/crore (full value on hover)
-- State and status filters, clear button, result count
-- "Copy details" for one company; CSV download for the full list
-- Compare two companies, showing only the fields that differ
-- Search rating (saved in the browser only)
-- Clear no-result and error messages with a next step
-- Palette close to filesure.in, own branding, "demo data" label
+## Limits
+- Only the first 100 characters of a search are used.
+- Text searches need 4 characters, except "pvt" and "ltd".

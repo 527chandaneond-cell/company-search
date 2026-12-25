@@ -1,4 +1,4 @@
-import { allowedTypos, distance } from './fuzzy.js'
+import { wordScore } from './fuzzy.js'
 import { parseName } from './rank.js'
 import { search } from './search.js'
 
@@ -6,15 +6,13 @@ export function buildVocabulary(index) {
   return [...new Set(index.flatMap((e) => [...e.name.words, ...(e.oldName?.words ?? [])]))]
 }
 
+// The vocabulary word the search itself would score highest, or null.
 function nearestWord(word, vocabulary, extra) {
-  if (vocabulary.includes(word)) return word
-  const completed = vocabulary.find((v) => v.startsWith(word))
-  if (completed) return completed
   let best = null
-  let bestTypos = allowedTypos(word) + extra + 1
+  let bestScore = 0
   for (const candidate of vocabulary) {
-    const typos = distance(word, candidate)
-    if (typos < bestTypos) [best, bestTypos] = [candidate, typos]
+    const score = wordScore(word, candidate, extra)
+    if (score > bestScore) [best, bestScore] = [candidate, score]
   }
   return best
 }
@@ -22,7 +20,7 @@ function nearestWord(word, vocabulary, extra) {
 // What the search understood: "arohan pvt" -> "aarohan private".
 export function understoodAs(text, vocabulary) {
   const { words, suffixes } = parseName(text)
-  return [...words.map((w) => nearestWord(w, vocabulary, 0) ?? w), ...suffixes].join(' ')
+  return [...words.map((w) => nearestWord(w, vocabulary, 0) ?? nearestWord(w, vocabulary, 1) ?? w), ...suffixes].join(' ')
 }
 
 // Nearest search that does return companies, or null.

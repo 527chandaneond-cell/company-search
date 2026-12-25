@@ -21,7 +21,7 @@ export function parseName(text) {
 }
 
 // Score one query against one name. 0 means "not a match".
-export function scoreName(query, name) {
+export function scoreName(query, name, extra = 0) {
   if (!query.words.length || !name.words.length) return 0
 
   // "india" is a hint, not a requirement, unless it is all the user typed.
@@ -36,7 +36,7 @@ export function scoreName(query, name) {
     let best = 0
     let at = -1
     unused.forEach((candidate, i) => {
-      const score = candidate ? wordScore(word, candidate) : 0
+      const score = candidate ? wordScore(word, candidate, extra) : 0
       if (score > best) [best, at] = [score, i]
     })
     if (!best) return scoreJoined(query, name)

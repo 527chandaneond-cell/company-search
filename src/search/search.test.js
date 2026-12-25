@@ -19,6 +19,12 @@ describe('search on the real list', () => {
     }
   })
 
+  it('handles a half-typed name with a wrong letter', () => {
+    for (const q of ['aaroj', 'aarohqn', 'arohqn', 'aaroj agro']) {
+      expect(names(q)[0], q).toMatch(/^Aarohan/)
+    }
+  })
+
   it('keeps results while a name is half typed', () => {
     const full = 'manthan logistics private limited'
     for (let i = 'manthan log'.length; i <= full.length; i++) {

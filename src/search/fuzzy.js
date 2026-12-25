@@ -18,9 +18,14 @@ export function distance(a, b) {
 export const allowedTypos = (word) => (word.length <= 3 ? 0 : word.length <= 7 ? 1 : 2)
 
 // How well a typed word matches a real word: 1 = exact, 0 = no match.
-export function wordScore(typed, word) {
+// "extra" allows more typos; it is used only when the normal search finds nothing.
+export function wordScore(typed, word, extra = 0) {
   if (typed === word) return 1
   if (typed.length >= 2 && word.startsWith(typed)) return 0.85
   const typos = distance(typed, word)
-  return typos <= allowedTypos(typed) ? 0.8 - typos * 0.1 : 0
+  const allowed = allowedTypos(typed) + (typed.length >= 5 ? extra : 0)
+  if (typos <= allowed) return 0.8 - typos * 0.1
+  // Half typed AND one letter wrong: "aaroj" against the start of "aarohan".
+  const halfTyped = typed.length >= 5 && word.length > typed.length
+  return halfTyped && distance(typed, word.slice(0, typed.length)) <= 1 ? 0.6 : 0
 }
